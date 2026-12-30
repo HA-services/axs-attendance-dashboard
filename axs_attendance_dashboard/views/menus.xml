@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_attendance_dashboard" model="ir.actions.client">
+        <field name="name">Attendance Dashboard</field>
+        <field name="tag">axs_attendance_dashboard.dashboard</field>
+    </record>
+
+    <menuitem id="menu_attendance_dashboard" name="Attendance Dashboard" parent="hr_attendance.menu_hr_attendance_root"
+              action="action_attendance_dashboard" sequence="2"/>
+    <menuitem id="menu_attendance_report" name="Attendance Report" parent="hr_attendance.menu_hr_attendance_root"
+              action="action_axa_report_wizard" sequence="14"/>
+</odoo>
