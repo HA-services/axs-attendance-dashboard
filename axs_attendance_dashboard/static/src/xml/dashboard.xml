@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="axs_attendance_dashboard.Dashboard">
+        <div class="o_axa_dashboard o_action h-100 overflow-auto">
+            <div t-if="this.state.loading" class="o_axa_loading d-flex align-items-center justify-content-center p-5 text-muted">
+                <i class="oi o_axa_spin me-2" data-icon="progress_activity" role="img" aria-label="Loading"/> Loading the attendance dashboard
+            </div>
+            <t t-else="">
+                <div class="o_axa_header px-4 pt-3 pb-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h2 class="o_axa_title mb-0 me-3">Attendance Dashboard</h2>
+                        <div class="btn-group" role="group" aria-label="Month">
+                            <button class="btn btn-sm btn-secondary o_axa_prev" title="Previous month" t-on-click="() => this.shiftMonth(-1)">
+                                <i class="oi" data-icon="chevron_left" role="img" aria-label="Previous month"/>
+                            </button>
+                            <span class="btn btn-sm btn-secondary disabled o_axa_period" t-out="this.periodLabel"/>
+                            <button class="btn btn-sm btn-secondary o_axa_next" title="Next month" t-on-click="() => this.shiftMonth(1)">
+                                <i class="oi" data-icon="chevron_right" role="img" aria-label="Next month"/>
+                            </button>
+                        </div>
+                        <div class="ms-auto d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-secondary o_axa_refresh" title="Refresh" t-on-click="() => this.loadTab()">
+                                <i t-if="this.state.busy" class="oi o_axa_spin me-1" data-icon="progress_activity" role="img" aria-label="Loading"/>
+                                <i t-else="" class="oi me-1" data-icon="refresh" role="img" aria-label="Refresh"/>Refresh
+                            </button>
+                            <button class="btn btn-sm btn-secondary o_axa_report" t-on-click="() => this.openReport()">
+                                <i class="oi me-1" data-icon="download" role="img" aria-label="Report"/>Excel / PDF Report
+                            </button>
+                            <button t-if="this.state.meta.can_mail" class="btn btn-sm btn-secondary o_axa_mail" t-on-click="() => this.openMail()">
+                                <i class="oi me-1" data-icon="mail" role="img" aria-label="Email"/>Send Summaries
+                            </button>
+                        </div>
+                    </div>
+                    <div class="o_axa_filters d-flex flex-wrap align-items-center gap-2">
+                        <select t-if="this.state.meta.companies.length > 1" class="form-select form-select-sm o_axa_f_company" name="company_id"
+                                t-on-change="(ev) => this.onFilterChange('company_id', ev)">
+                            <option value="">All companies</option>
+                            <t t-foreach="this.state.meta.companies" t-as="c" t-key="c.id">
+                                <option t-att-value="c.id" t-att-selected="this.state.filters.company_id === c.id" t-out="c.name"/>
+                            </t>
+                        </select>
+                        <select class="form-select form-select-sm o_axa_f_department" name="department_id"
+                                t-on-change="(ev) => this.onFilterChange('department_id', ev)">
+                            <option value="">All departments</option>
+                            <t t-foreach="this.state.meta.departments" t-as="d" t-key="d.id">
+                                <option t-att-value="d.id" t-att-selected="this.state.filters.department_id === d.id" t-out="d.name"/>
+                            </t>
+                        </select>
+                        <select class="form-select form-select-sm o_axa_f_employee" name="employee_id"
+                                t-on-change="(ev) => this.onFilterChange('employee_id', ev)">
+                            <option value="">All employees</option>
+                            <t t-foreach="this.employeeOptions" t-as="e" t-key="e.id">
+                                <option t-att-value="e.id" t-att-selected="this.state.filters.employee_id === e.id" t-out="e.name"/>
+                            </t>
+                        </select>
+                        <select class="form-select form-select-sm o_axa_f_month" name="month" t-on-change="(ev) => this.onFilterChange('month', ev)">
+                            <t t-foreach="this.state.meta.months" t-as="m" t-key="m.id">
+                                <option t-att-value="m.id" t-att-selected="this.state.filters.month === m.id" t-out="m.name"/>
+                            </t>
+                        </select>
+                        <select class="form-select form-select-sm o_axa_f_year" name="year" t-on-change="(ev) => this.onFilterChange('year', ev)">
+                            <t t-foreach="this.state.meta.years" t-as="y" t-key="y">
+                                <option t-att-value="y" t-att-selected="this.state.filters.year === y" t-out="y"/>
+                            </t>
+                        </select>
+                        <button class="btn btn-sm btn-link o_axa_reset" t-on-click="() => this.resetFilters()">Reset</button>
+                        <span t-if="!this.state.meta.all_access" class="badge rounded-pill o_axa_scope ms-auto"
+                              title="You see the employees of your department and of the departments you manage.">
+                            <i class="oi me-1" data-icon="group" role="img" aria-label="Scope"/>My department
+                        </span>
+                    </div>
+                    <ul class="nav nav-tabs o_axa_tabs mt-3">
+                        <li class="nav-item">
+                            <a href="#" t-attf-class="nav-link o_axa_tab_today {{ this.state.tab === 'today' ? 'active' : '' }}"
+                               t-on-click.prevent="() => this.switchTab('today')"><i class="oi me-1" data-icon="light_mode" role="img" aria-label="Today"/>Today</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" t-attf-class="nav-link o_axa_tab_calendar {{ this.state.tab === 'calendar' ? 'active' : '' }}"
+                               t-on-click.prevent="() => this.switchTab('calendar')"><i class="oi me-1" data-icon="calendar_month" role="img" aria-label="Calendar"/>Attendance Calendar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" t-attf-class="nav-link o_axa_tab_overview {{ this.state.tab === 'overview' ? 'active' : '' }}"
+                               t-on-click.prevent="() => this.switchTab('overview')"><i class="oi me-1" data-icon="bar_chart" role="img" aria-label="Overview"/>Overview</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" t-attf-class="nav-link o_axa_tab_leaves {{ this.state.tab === 'leaves' ? 'active' : '' }}"
+                               t-on-click.prevent="() => this.switchTab('leaves')"><i class="oi me-1" data-icon="flight" role="img" aria-label="Leaves"/>Leaves</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="o_axa_body px-4 pb-4">
+                    <t t-if="this.state.tab === 'today' and this.state.today" t-call="axs_attendance_dashboard.Today"/>
+                    <t t-if="this.state.tab === 'calendar' and this.state.calendar" t-call="axs_attendance_dashboard.Calendar"/>
+                    <t t-if="this.state.tab === 'overview' and this.state.overview" t-call="axs_attendance_dashboard.Overview"/>
+                    <t t-if="this.state.tab === 'leaves' and this.state.leaves" t-call="axs_attendance_dashboard.Leaves"/>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="axs_attendance_dashboard.Today">
+        <t t-set="k" t-value="this.state.today.kpis"/>
+        <p class="text-muted small my-2">
+            <t t-out="this.longDate(this.state.today.date)"/>
+            <t t-if="this.state.meta.refresh">. Updates every <t t-out="this.state.meta.refresh"/> seconds.</t>
+        </p>
+        <div class="o_axa_kpis row g-3 mb-3">
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_total w-100 {{ this.state.statusFilter === '' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('total')">
+                    <i class="oi o_axa_kpi_icon" data-icon="group" role="img" aria-label="Employees"/>
+                    <span class="o_axa_kpi_value" t-out="k.total"/><span class="o_axa_kpi_label">Employees</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_present w-100 {{ this.state.statusFilter === 'present' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('present')">
+                    <i class="oi o_axa_kpi_icon" data-icon="check_circle" role="img" aria-label="Present"/>
+                    <span class="o_axa_kpi_value" t-out="k.present"/><span class="o_axa_kpi_label">Present</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_late w-100 {{ this.state.statusFilter === 'late' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('late')">
+                    <i class="oi o_axa_kpi_icon" data-icon="schedule" role="img" aria-label="Late"/>
+                    <span class="o_axa_kpi_value" t-out="k.late"/><span class="o_axa_kpi_label">Late</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_absent w-100 {{ this.state.statusFilter === 'absent' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('absent')">
+                    <i class="oi o_axa_kpi_icon" data-icon="person_off" role="img" aria-label="Absent"/>
+                    <span class="o_axa_kpi_value" t-out="k.absent"/><span class="o_axa_kpi_label">Absent</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_leave w-100 {{ this.state.statusFilter === 'leave' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('leave')">
+                    <i class="oi o_axa_kpi_icon" data-icon="flight" role="img" aria-label="On leave"/>
+                    <span class="o_axa_kpi_value" t-out="k.leave"/><span class="o_axa_kpi_label">On Leave</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_upcoming w-100 {{ this.state.statusFilter === 'upcoming' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('upcoming')">
+                    <i class="oi o_axa_kpi_icon" data-icon="hourglass_top" role="img" aria-label="Not yet in"/>
+                    <span class="o_axa_kpi_value" t-out="k.upcoming"/><span class="o_axa_kpi_label">Not Yet In</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_checked w-100 {{ this.state.statusFilter === 'checked_in' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('checked_in')">
+                    <i class="oi o_axa_kpi_icon" data-icon="login" role="img" aria-label="Checked in"/>
+                    <span class="o_axa_kpi_value" t-out="k.checked_in"/><span class="o_axa_kpi_label">Checked In Now</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 col-xl">
+                <button t-attf-class="o_axa_kpi o_axa_kpi_off w-100 {{ this.state.statusFilter === 'off' ? 'active' : '' }}" t-on-click="() => this.setStatusFilter('off')">
+                    <i class="oi o_axa_kpi_icon" data-icon="coffee" role="img" aria-label="Off today"/>
+                    <span class="o_axa_kpi_value" t-out="k.off + k.holiday"/><span class="o_axa_kpi_label">Off Today</span>
+                </button>
+            </div>
+        </div>
+        <div t-if="k.missing_out" class="alert alert-warning d-flex align-items-center o_axa_missing_alert" role="alert">
+            <i class="oi me-2" data-icon="warning" role="img" aria-label="Warning"/>
+            <span>Attendances from previous days without a check-out: <strong t-out="k.missing_out"/></span>
+            <button class="btn btn-sm btn-link ms-auto" t-on-click="() => this.openMissing()">View employees</button>
+        </div>
+        <div class="row g-3">
+            <div class="col-xl-9">
+                <div class="o_axa_card">
+                    <div class="o_axa_card_head d-flex flex-wrap align-items-center gap-2">
+                        <h5 class="mb-0">Today's Attendance</h5>
+                        <span t-if="this.state.statusFilter" class="badge rounded-pill o_axa_filter_badge">
+                            <t t-out="this.state.statusFilter === 'late' ? 'Late' : this.state.statusFilter === 'checked_in' ? 'Checked In Now' : this.label(this.state.statusFilter)"/>
+                            <a href="#" class="ms-1" t-on-click.prevent="() => this.setStatusFilter('total')" aria-label="Clear">x</a>
+                        </span>
+                        <div class="ms-auto d-flex gap-2">
+                            <div class="o_axa_search">
+                                <i class="oi" data-icon="search" role="img" aria-label="Search"/>
+                                <input class="form-control form-control-sm" placeholder="Search employees" t-att-value="this.state.search" t-on-input="(ev) => this.onSearch(ev)"/>
+                            </div>
+                            <button class="btn btn-sm btn-secondary o_axa_open_list" t-on-click="() => this.openEmployeeList()">
+                                <i class="oi me-1" data-icon="list" role="img" aria-label="List"/>Open List
+                            </button>
+                        </div>
+                    </div>
+                    <div t-if="!this.todayRows.length" class="o_axa_empty">
+                        <i class="oi fs-3 mb-2" data-icon="group" role="img" aria-label="No employees"/>
+                        <p class="mb-0">No employee matches these filters.</p>
+                    </div>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 o_axa_today_table">
+                            <thead>
+                                <tr><th>Employee</th><th>Department</th><th>Status</th><th>Schedule</th><th>Check In</th><th>Check Out</th><th class="text-end">Worked</th><th class="text-end">Late</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="this.todayRows" t-as="row" t-key="row.id" t-att-data-employee="row.id">
+                                    <td>
+                                        <a href="#" class="d-flex align-items-center gap-2 o_axa_employee_link" title="Open the attendance calendar"
+                                           t-on-click.prevent="() => this.openEmployeeCalendar(row.id)">
+                                            <span class="o_axa_avatar" t-out="this.initials(row.name)"/>
+                                            <span><span class="d-block fw-semibold" t-out="row.name"/><small class="text-muted" t-out="row.job"/></span>
+                                        </a>
+                                    </td>
+                                    <td t-out="row.department"/>
+                                    <td>
+                                        <span t-attf-class="o_axa_badge o_axa_s_{{ row.status }}" t-out="this.label(row.status)"/>
+                                        <span t-if="row.late" class="o_axa_badge o_axa_s_late ms-1">Late</span>
+                                        <div t-if="row.leave and row.status === 'leave'" class="small text-muted" t-out="row.leave"/>
+                                        <div t-if="row.holiday" class="small text-muted" t-out="row.holiday"/>
+                                    </td>
+                                    <td class="text-muted"><t t-if="row.start"><t t-out="row.start"/> - <t t-out="row.end"/></t><t t-elif="row.scheduled"><t t-out="this.hours(row.scheduled)"/> h</t></td>
+                                    <td t-out="row.check_in or ''"/>
+                                    <td>
+                                        <t t-if="row.open"><span class="o_axa_live" title="Checked in now"/>Working</t>
+                                        <t t-else="" t-out="row.check_out or ''"/>
+                                    </td>
+                                    <td class="text-end fw-semibold o_axa_worked" t-out="row.check_in ? this.hours(this.liveWorked(row)) : ''"/>
+                                    <td class="text-end text-warning" t-out="this.minutes(row.late)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3">
+                <div class="o_axa_card o_axa_recent">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Recent Activity</h5></div>
+                    <div t-if="!this.state.today.recent.length" class="o_axa_empty small">No check-in or check-out yet today.</div>
+                    <ul t-else="" class="list-unstyled mb-0">
+                        <li t-foreach="this.state.today.recent" t-as="ev" t-key="ev.id + ev.kind" class="d-flex align-items-center gap-2 py-2 o_axa_event">
+                            <span t-attf-class="o_axa_event_icon o_axa_event_{{ ev.kind }}">
+                                <i t-if="ev.kind === 'in'" class="oi" data-icon="login" role="img" aria-label="Check in"/>
+                                <i t-else="" class="oi" data-icon="logout" role="img" aria-label="Check out"/>
+                            </span>
+                            <a href="#" class="flex-grow-1 text-truncate" t-on-click.prevent="() => this.openEmployeeCalendar(ev.employee_id)" t-out="ev.employee"/>
+                            <small class="text-muted"><t t-out="ev.kind === 'in' ? 'In' : 'Out'"/> <t t-out="ev.time"/></small>
+                        </li>
+                    </ul>
+                </div>
+                <div t-if="this.state.today.missing.length" class="o_axa_card mt-3 o_axa_missing">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Missing Check-outs</h5></div>
+                    <ul class="list-unstyled mb-0">
+                        <li t-foreach="this.state.today.missing" t-as="m" t-key="m.id" class="py-1 d-flex gap-2">
+                            <a href="#" class="flex-grow-1 text-truncate" t-on-click.prevent="() => this.openEmployeeCalendar(m.employee_id)" t-out="m.employee"/>
+                            <small class="text-muted" t-out="this.utcTime(m.check_in)"/>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="axs_attendance_dashboard.Calendar">
+        <t t-set="cal" t-value="this.state.calendar"/>
+        <div t-if="!cal.employee" class="o_axa_empty mt-3">
+            <i class="oi fs-3 mb-2" data-icon="calendar_month" role="img" aria-label="Calendar"/>
+            <p class="mb-0">No employee to show. Change the filters or check your access.</p>
+        </div>
+        <t t-else="">
+            <t t-set="s" t-value="cal.summary"/>
+            <div class="d-flex flex-wrap align-items-center gap-3 my-3">
+                <span class="o_axa_avatar o_axa_avatar_lg" t-out="this.initials(cal.employee.name)"/>
+                <div>
+                    <h4 class="mb-0 o_axa_cal_name" t-out="cal.employee.name"/>
+                    <small class="text-muted"><t t-out="cal.employee.job"/><t t-if="cal.employee.job and cal.employee.department">, </t><t t-out="cal.employee.department"/>. Schedule: <t t-out="cal.employee.schedule"/></small>
+                </div>
+                <select class="form-select form-select-sm ms-auto o_axa_cal_employee" t-on-change="(ev) => this.onCalendarEmployee(ev)">
+                    <t t-foreach="this.employeeOptions" t-as="e" t-key="e.id">
+                        <option t-att-value="e.id" t-att-selected="cal.employee.id === e.id" t-out="e.name"/>
+                    </t>
+                </select>
+                <button class="btn btn-sm btn-secondary" t-on-click="() => this.openAttendanceList(false)">
+                    <i class="oi me-1" data-icon="list" role="img" aria-label="List"/>All Attendances
+                </button>
+            </div>
+            <div class="o_axa_kpis o_axa_mini row g-2 mb-3">
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat"><span class="o_axa_stat_value" t-out="s.working_days"/><span class="o_axa_stat_label">Working Days</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat o_axa_stat_present"><span class="o_axa_stat_value" t-out="s.present_days"/><span class="o_axa_stat_label">Present</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat o_axa_stat_absent"><span class="o_axa_stat_value" t-out="s.absent_days"/><span class="o_axa_stat_label">Absent</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat o_axa_stat_leave"><span class="o_axa_stat_value" t-out="s.leave_days"/><span class="o_axa_stat_label">Leave Days</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat o_axa_stat_late"><span class="o_axa_stat_value" t-out="s.late_count"/><span class="o_axa_stat_label">Late Check-ins</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat"><span class="o_axa_stat_value" t-out="s.early_count"/><span class="o_axa_stat_label">Early Departures</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat"><span class="o_axa_stat_value" t-out="this.hours(s.worked_hours)"/><span class="o_axa_stat_label">Worked Hours</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat"><span class="o_axa_stat_value" t-out="this.hours(s.overtime_hours)"/><span class="o_axa_stat_label">Overtime</span></div></div>
+                <div class="col-4 col-md-2 col-xl"><div class="o_axa_stat o_axa_stat_rate"><span class="o_axa_stat_value" t-out="this.rate(s.attendance_rate)"/><span class="o_axa_stat_label">Attendance Rate</span></div></div>
+            </div>
+            <div class="o_axa_legend d-flex flex-wrap gap-3 mb-2 small">
+                <span><span class="o_axa_dot o_axa_s_present"/>Present</span>
+                <span><span class="o_axa_dot o_axa_s_late"/>Late</span>
+                <span><span class="o_axa_dot o_axa_s_absent"/>Absent</span>
+                <span><span class="o_axa_dot o_axa_s_leave"/>Time off</span>
+                <span><span class="o_axa_dot o_axa_s_holiday"/>Public holiday</span>
+                <span><span class="o_axa_dot o_axa_s_off"/>Weekend or day off</span>
+            </div>
+            <div class="row g-3">
+                <div t-attf-class="{{ this.state.selectedDay ? 'col-xl-8' : 'col-12' }}">
+                    <div class="o_axa_card p-0 o_axa_month">
+                        <div class="o_axa_month_head">
+                            <t t-foreach="this.weekdayHeaders" t-as="wd" t-key="wd_index"><div t-out="wd"/></t>
+                        </div>
+                        <div t-foreach="cal.weeks" t-as="week" t-key="week_index" class="o_axa_week">
+                            <div t-foreach="week" t-as="cell" t-key="cell.date"
+                                 t-attf-class="o_axa_day o_axa_s_{{ cell.status }} {{ cell.in_month ? '' : 'o_axa_out' }} {{ cell.late ? 'o_axa_day_late' : '' }} {{ cell.date === this.state.meta.today ? 'o_axa_day_today' : '' }} {{ this.state.selectedDay and this.state.selectedDay.date === cell.date ? 'o_axa_day_selected' : '' }}"
+                                 t-att-data-date="cell.date" t-on-click="() => this.selectDay(cell)">
+                                <div class="d-flex justify-content-between">
+                                    <span class="o_axa_day_num" t-out="cell.day"/>
+                                    <span t-if="cell.late" class="o_axa_day_tag">Late</span>
+                                    <span t-elif="cell.early" class="o_axa_day_tag">Early</span>
+                                    <span t-elif="cell.missing_out" class="o_axa_day_tag">No out</span>
+                                </div>
+                                <div class="o_axa_day_body">
+                                    <t t-if="cell.status === 'present'">
+                                        <div><t t-out="cell.check_in"/> - <t t-out="cell.open ? '...' : (cell.check_out or '?')"/></div>
+                                        <div class="fw-semibold"><t t-out="this.hours(cell.worked)"/> h</div>
+                                    </t>
+                                    <div t-elif="cell.status === 'leave'" class="text-truncate" t-out="cell.leave"/>
+                                    <div t-elif="cell.status === 'holiday'" class="text-truncate" t-out="cell.holiday"/>
+                                    <div t-elif="cell.status === 'absent'">Absent</div>
+                                    <div t-elif="cell.status === 'future' or cell.status === 'upcoming'" class="text-muted"><t t-out="cell.start"/><t t-if="cell.start"> - </t><t t-out="cell.end"/></div>
+                                    <div t-if="cell.leave_partial" class="small text-truncate" t-out="cell.leave"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="this.state.selectedDay" class="col-xl-4">
+                    <t t-set="day" t-value="this.state.selectedDay"/>
+                    <div class="o_axa_card o_axa_day_panel">
+                        <div class="o_axa_card_head d-flex align-items-center">
+                            <h5 class="mb-0" t-out="this.longDate(day.date)"/>
+                            <button class="btn btn-sm btn-link ms-auto" t-on-click="() => this.selectDay(day)" aria-label="Close">x</button>
+                        </div>
+                        <p class="mb-2">
+                            <span t-attf-class="o_axa_badge o_axa_s_{{ day.status }}" t-out="this.label(day.status)"/>
+                            <span t-if="day.late" class="o_axa_badge o_axa_s_late ms-1">Late <t t-out="this.minutes(day.late)"/></span>
+                            <span t-if="day.early" class="o_axa_badge o_axa_s_late ms-1">Early <t t-out="this.minutes(day.early)"/></span>
+                        </p>
+                        <dl class="row small mb-2">
+                            <dt class="col-5">Schedule</dt>
+                            <dd class="col-7"><t t-if="day.start"><t t-out="day.start"/> - <t t-out="day.end"/> (<t t-out="this.hours(day.scheduled)"/> h)</t><t t-elif="day.scheduled"><t t-out="this.hours(day.scheduled)"/> h</t><t t-else="">Not scheduled</t></dd>
+                            <dt class="col-5">Worked</dt>
+                            <dd class="col-7"><t t-out="this.hours(day.worked)"/> h</dd>
+                            <t t-if="day.overtime"><dt class="col-5">Overtime</dt><dd class="col-7"><t t-out="this.hours(day.overtime)"/> h</dd></t>
+                            <t t-if="day.leave"><dt class="col-5">Time off</dt><dd class="col-7" t-out="day.leave"/></t>
+                            <t t-if="day.holiday"><dt class="col-5">Holiday</dt><dd class="col-7" t-out="day.holiday"/></t>
+                        </dl>
+                        <h6>Attendances</h6>
+                        <div t-if="!day.attendances.length" class="text-muted small mb-2">No attendance recorded.</div>
+                        <ul t-else="" class="list-group list-group-flush mb-2">
+                            <li t-foreach="day.attendances" t-as="att" t-key="att.id" class="list-group-item px-0 d-flex align-items-center gap-2 o_axa_att">
+                                <i class="oi text-muted" data-icon="schedule" role="img" aria-label="Attendance"/>
+                                <span class="flex-grow-1"><t t-out="att.check_in"/> - <t t-out="att.check_out or 'no check-out'"/> <small class="text-muted">(<t t-out="this.hours(att.worked)"/> h)</small></span>
+                                <button t-if="cal.can_edit" class="btn btn-sm btn-link p-1 o_axa_att_edit" title="Edit" t-on-click="() => this.editAttendance(att.id)">
+                                    <i class="oi" data-icon="edit" role="img" aria-label="Edit"/>
+                                </button>
+                                <button t-if="cal.can_delete" class="btn btn-sm btn-link p-1 text-danger o_axa_att_delete" title="Delete" t-on-click="() => this.deleteAttendance(att)">
+                                    <i class="oi" data-icon="delete" role="img" aria-label="Delete"/>
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="d-flex gap-2">
+                            <button t-if="cal.can_create and day.date &lt;= this.state.meta.today" class="btn btn-sm btn-primary o_axa_att_add" t-on-click="() => this.addAttendance(day)">
+                                <i class="oi me-1" data-icon="add" role="img" aria-label="Add"/>Add Attendance
+                            </button>
+                            <button class="btn btn-sm btn-secondary" t-on-click="() => this.openAttendanceList(day)">Open in List</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+
+    <t t-name="axs_attendance_dashboard.Overview">
+        <t t-set="ov" t-value="this.state.overview"/>
+        <t t-set="k" t-value="ov.kpis"/>
+        <div t-if="!k.employees" class="o_axa_empty mt-3">
+            <i class="oi fs-3 mb-2" data-icon="bar_chart" role="img" aria-label="Overview"/>
+            <p class="mb-0">No employee matches these filters.</p>
+        </div>
+        <t t-else="">
+            <div class="o_axa_kpis row g-3 my-2">
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="group" role="img" aria-label="Employees"/><span class="o_axa_kpi_value" t-out="k.employees"/><span class="o_axa_kpi_label">Employees</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="calendar_month" role="img" aria-label="Working days"/><span class="o_axa_kpi_value" t-out="k.working_days"/><span class="o_axa_kpi_label">Working Days</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_present"><i class="oi o_axa_kpi_icon" data-icon="check_circle" role="img" aria-label="Rate"/><span class="o_axa_kpi_value o_axa_overall_rate" t-out="this.rate(k.attendance_rate)"/><span class="o_axa_kpi_label">Attendance Rate</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_late"><i class="oi o_axa_kpi_icon" data-icon="schedule" role="img" aria-label="Late"/><span class="o_axa_kpi_value" t-out="k.late"/><span class="o_axa_kpi_label">Late Check-ins</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="logout" role="img" aria-label="Early"/><span class="o_axa_kpi_value" t-out="k.early"/><span class="o_axa_kpi_label">Early Departures</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_absent"><i class="oi o_axa_kpi_icon" data-icon="person_off" role="img" aria-label="Absences"/><span class="o_axa_kpi_value" t-out="k.absent"/><span class="o_axa_kpi_label">Absences</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="hourglass_top" role="img" aria-label="Worked"/><span class="o_axa_kpi_value" t-out="this.hours(k.worked)"/><span class="o_axa_kpi_label">Worked Hours</span></div></div>
+                <div class="col-6 col-md-3 col-xl"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="add_circle" role="img" aria-label="Overtime"/><span class="o_axa_kpi_value" t-out="this.hours(k.overtime)"/><span class="o_axa_kpi_label">Overtime</span></div></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-xl-8">
+                    <div class="o_axa_card">
+                        <div class="o_axa_card_head d-flex"><h5 class="mb-0">Attendance Trend</h5>
+                            <div class="ms-auto small o_axa_legend"><span><span class="o_axa_dot o_axa_s_present"/>Present</span> <span class="ms-2"><span class="o_axa_dot o_axa_dot_line"/>Expected</span></div>
+                        </div>
+                        <t t-set="tc" t-value="this.trendChart"/>
+                        <div t-if="!ov.trend.length" class="o_axa_empty small">The month has not started yet.</div>
+                        <svg t-else="" class="o_axa_trend w-100" t-attf-viewBox="-10 -6 {{ tc.width + 20 }} {{ tc.height + 26 }}" preserveAspectRatio="none" role="img" aria-label="Attendance trend">
+                            <polygon class="o_axa_trend_area" t-att-points="tc.area"/>
+                            <polyline class="o_axa_trend_expected" t-att-points="tc.expected"/>
+                            <polyline class="o_axa_trend_present" t-att-points="tc.present"/>
+                            <t t-foreach="tc.dots" t-as="dot" t-key="dot_index">
+                                <circle class="o_axa_trend_dot" t-att-cx="dot.x" t-att-cy="dot.y" r="3.5"><title><t t-out="this.dateLabel(dot.t.date)"/>: <t t-out="dot.t.present"/> of <t t-out="dot.t.expected"/> present, <t t-out="dot.t.late"/> late</title></circle>
+                            </t>
+                            <t t-foreach="tc.labels" t-as="lb" t-key="lb_index">
+                                <text class="o_axa_axis" t-att-x="lb.x" t-att-y="tc.height + 16" text-anchor="middle" t-out="lb.text"/>
+                            </t>
+                        </svg>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="o_axa_card h-100">
+                        <div class="o_axa_card_head"><h5 class="mb-0">Department Attendance Rate</h5></div>
+                        <div t-foreach="ov.departments" t-as="d" t-key="d.name" class="mb-2 o_axa_dept">
+                            <div class="d-flex small"><span class="text-truncate" t-out="d.name"/><span class="ms-auto fw-semibold" t-out="this.rate(d.rate)"/></div>
+                            <div class="o_axa_bar"><div class="o_axa_bar_fill" t-att-style="this.rateStyle(d.rate)"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-8">
+                    <div class="o_axa_card">
+                        <div class="o_axa_card_head"><h5 class="mb-0">Daily Working Hours</h5></div>
+                        <div class="o_axa_columns">
+                            <div t-foreach="ov.daily" t-as="d" t-key="d.date" t-attf-class="o_axa_column {{ d.weekday >= 5 ? 'o_axa_column_weekend' : '' }}" t-att-title="this.dateLabel(d.date) + ': ' + this.hours(d.hours) + ' h'">
+                                <div class="o_axa_column_bar" t-att-style="this.barHeight(d.hours, ov.daily, 'hours')"/>
+                                <span class="o_axa_column_label" t-out="d.day"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="o_axa_card h-100">
+                        <div class="o_axa_card_head"><h5 class="mb-0">Weekly Working Hours</h5></div>
+                        <div t-foreach="ov.weekly" t-as="w" t-key="w.week" class="mb-2">
+                            <div class="d-flex small"><span>Week <t t-out="w.week.replace('W', '')"/></span><span class="ms-auto fw-semibold"><t t-out="this.hours(w.hours)"/> h</span></div>
+                            <div class="o_axa_bar"><div class="o_axa_bar_fill o_axa_bar_alt" t-att-style="this.barWidth(w.hours, ov.weekly, 'hours')"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="o_axa_card h-100 o_axa_top">
+                        <div class="o_axa_card_head"><h5 class="mb-0"><i class="oi me-2 text-warning" data-icon="trophy" role="img" aria-label="Top"/>Top Employees</h5></div>
+                        <div t-if="!ov.top.length" class="o_axa_empty small">No working day yet this month.</div>
+                        <ol t-else="" class="list-unstyled mb-0">
+                            <li t-foreach="ov.top" t-as="t" t-key="t.id" class="d-flex align-items-center gap-2 py-2">
+                                <span class="o_axa_rank" t-out="t_index + 1"/>
+                                <a href="#" class="flex-grow-1 text-truncate" t-on-click.prevent="() => this.openEmployeeCalendar(t.id)" t-out="t.name"/>
+                                <small class="text-muted"><t t-out="this.hours(t.worked_hours)"/> h</small>
+                                <span class="fw-semibold" t-out="this.rate(t.attendance_rate)"/>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="col-xl-8">
+                    <div class="o_axa_card">
+                        <div class="o_axa_card_head d-flex align-items-center"><h5 class="mb-0">Employees</h5>
+                            <div class="ms-auto small">Sort by
+                                <select class="form-select form-select-sm d-inline-block w-auto ms-1 o_axa_sort" t-on-change="(ev) => this.sortEmployees(ev.target.value)">
+                                    <option value="name" t-att-selected="this.state.employeeSort === 'name'">Name</option>
+                                    <option value="attendance_rate" t-att-selected="this.state.employeeSort === 'attendance_rate'">Attendance rate</option>
+                                    <option value="worked_hours" t-att-selected="this.state.employeeSort === 'worked_hours'">Worked hours</option>
+                                    <option value="late_count" t-att-selected="this.state.employeeSort === 'late_count'">Late check-ins</option>
+                                    <option value="absent_days" t-att-selected="this.state.employeeSort === 'absent_days'">Absences</option>
+                                    <option value="overtime_hours" t-att-selected="this.state.employeeSort === 'overtime_hours'">Overtime</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive o_axa_emp_table">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead><tr><th>Employee</th><th class="text-end">Present</th><th class="text-end">Absent</th><th class="text-end">Leave</th><th class="text-end">Late</th><th class="text-end">Early</th><th class="text-end">Worked</th><th class="text-end">Overtime</th><th class="text-end">Rate</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="this.sortedEmployees" t-as="r" t-key="r.id">
+                                        <td><a href="#" t-on-click.prevent="() => this.openEmployeeCalendar(r.id)" t-out="r.name"/><div class="small text-muted" t-out="r.department"/></td>
+                                        <td class="text-end" t-out="r.present_days"/>
+                                        <td class="text-end" t-out="r.absent_days"/>
+                                        <td class="text-end" t-out="r.leave_days"/>
+                                        <td class="text-end" t-out="r.late_count"/>
+                                        <td class="text-end" t-out="r.early_count"/>
+                                        <td class="text-end" t-out="this.hours(r.worked_hours)"/>
+                                        <td class="text-end" t-out="this.hours(r.overtime_hours)"/>
+                                        <td class="text-end fw-semibold" t-out="this.rate(r.attendance_rate)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+
+    <t t-name="axs_attendance_dashboard.Leaves">
+        <t t-set="lv" t-value="this.state.leaves"/>
+        <t t-set="k" t-value="lv.kpis"/>
+        <div class="o_axa_kpis row g-3 my-2">
+            <div class="col-6 col-md-4 col-xl-2"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_upcoming"><i class="oi o_axa_kpi_icon" data-icon="hourglass_top" role="img" aria-label="Pending"/><span class="o_axa_kpi_value" t-out="k.pending"/><span class="o_axa_kpi_label">Pending Requests</span></div></div>
+            <div class="col-6 col-md-4 col-xl-2"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_present"><i class="oi o_axa_kpi_icon" data-icon="check" role="img" aria-label="Approved"/><span class="o_axa_kpi_value" t-out="k.approved"/><span class="o_axa_kpi_label">Approved This Month</span></div></div>
+            <div class="col-6 col-md-4 col-xl-2"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_leave"><i class="oi o_axa_kpi_icon" data-icon="flight" role="img" aria-label="On leave"/><span class="o_axa_kpi_value" t-out="k.on_leave"/><span class="o_axa_kpi_label">On Leave Today</span></div></div>
+            <div class="col-6 col-md-4 col-xl-2"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="calendar_month" role="img" aria-label="Days"/><span class="o_axa_kpi_value" t-out="k.days"/><span class="o_axa_kpi_label">Days of Time Off</span></div></div>
+            <div class="col-6 col-md-4 col-xl-2"><div class="o_axa_kpi o_axa_kpi_static"><i class="oi o_axa_kpi_icon" data-icon="flag" role="img" aria-label="Holidays"/><span class="o_axa_kpi_value" t-out="k.holidays"/><span class="o_axa_kpi_label">Public Holidays</span></div></div>
+            <div class="col-6 col-md-4 col-xl-2"><div class="o_axa_kpi o_axa_kpi_static o_axa_kpi_off"><i class="oi o_axa_kpi_icon" data-icon="coffee" role="img" aria-label="Weekend"/><span class="o_axa_kpi_value" t-out="k.weekend"/><span class="o_axa_kpi_label">Weekend Days</span></div></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-xl-8">
+                <div class="o_axa_card o_axa_pending">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Pending Requests</h5></div>
+                    <div t-if="!lv.pending.length" class="o_axa_empty small"><i class="oi me-1" data-icon="check_circle" role="img" aria-label="Done"/>No time off request is waiting for approval.</div>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th class="text-end">Days</th><th>Status</th><th/></tr></thead>
+                            <tbody>
+                                <tr t-foreach="lv.pending" t-as="l" t-key="l.id" t-att-data-leave="l.id">
+                                    <td><a href="#" t-on-click.prevent="() => this.openLeave(l)" t-out="l.employee"/><div class="small text-muted text-truncate" t-out="l.reason"/></td>
+                                    <td t-out="l.type"/>
+                                    <td t-out="this.dateLabel(l.date_from)"/>
+                                    <td t-out="this.dateLabel(l.date_to)"/>
+                                    <td class="text-end" t-out="l.days"/>
+                                    <td><span class="o_axa_badge o_axa_s_upcoming" t-out="l.state_label"/></td>
+                                    <td class="text-end text-nowrap">
+                                        <t t-if="l.can_approve">
+                                            <button class="btn btn-sm btn-primary o_axa_approve" t-on-click="() => this.decideLeave(l, true)"><i class="oi me-1" data-icon="check" role="img" aria-label="Approve"/>Approve</button>
+                                            <button class="btn btn-sm btn-secondary ms-1 o_axa_refuse" t-on-click="() => this.decideLeave(l, false)"><i class="oi me-1" data-icon="close" role="img" aria-label="Refuse"/>Refuse</button>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="o_axa_card mt-3">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Approved Time Off in <t t-out="this.periodLabel"/></h5></div>
+                    <div t-if="!lv.approved.length" class="o_axa_empty small">No approved time off this month.</div>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 o_axa_approved">
+                            <thead><tr><th>Employee</th><th>Department</th><th>Type</th><th>From</th><th>To</th><th class="text-end">Days</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="lv.approved" t-as="l" t-key="l.id">
+                                    <td><a href="#" t-on-click.prevent="() => this.openLeave(l)" t-out="l.employee"/></td>
+                                    <td t-out="l.department"/>
+                                    <td t-out="l.type"/>
+                                    <td t-out="this.dateLabel(l.date_from)"/>
+                                    <td t-out="this.dateLabel(l.date_to)"/>
+                                    <td class="text-end" t-out="l.days"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4">
+                <div class="o_axa_card o_axa_types">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Time Off Types</h5></div>
+                    <t t-set="dn" t-value="this.donut"/>
+                    <div t-if="!dn.total" class="o_axa_empty small">No time off taken this month.</div>
+                    <div t-else="" class="d-flex flex-wrap align-items-center gap-3">
+                        <svg viewBox="0 0 160 160" class="o_axa_donut" role="img" aria-label="Time off types">
+                            <circle cx="80" cy="80" t-att-r="dn.radius" class="o_axa_donut_bg"/>
+                            <t t-foreach="dn.segments" t-as="seg" t-key="seg.name">
+                                <circle cx="80" cy="80" t-att-r="dn.radius" fill="none" stroke-width="22" t-att-stroke="seg.color"
+                                        t-att-stroke-dasharray="seg.dash" t-att-stroke-dashoffset="seg.offset" transform="rotate(-90 80 80)"><title><t t-out="seg.name"/>: <t t-out="seg.days"/></title></circle>
+                            </t>
+                            <text x="80" y="78" text-anchor="middle" class="o_axa_donut_value" t-out="dn.total"/>
+                            <text x="80" y="96" text-anchor="middle" class="o_axa_donut_label">days</text>
+                        </svg>
+                        <ul class="list-unstyled small mb-0 flex-grow-1">
+                            <li t-foreach="dn.segments" t-as="seg" t-key="seg.name" class="d-flex align-items-center gap-2 py-1">
+                                <span class="o_axa_dot" t-attf-style="background: {{ seg.color }}"/>
+                                <span class="flex-grow-1 text-truncate" t-out="seg.name"/>
+                                <span class="fw-semibold" t-out="seg.days"/><span class="text-muted">(<t t-out="seg.share"/> %)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="o_axa_card mt-3">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Next 14 Days</h5></div>
+                    <div t-if="!lv.upcoming.length" class="o_axa_empty small">No approved time off coming up.</div>
+                    <ul t-else="" class="list-unstyled mb-0 small">
+                        <li t-foreach="lv.upcoming" t-as="l" t-key="l.id" class="d-flex gap-2 py-1">
+                            <span class="flex-grow-1 text-truncate" t-out="l.employee"/>
+                            <span class="text-muted"><t t-out="this.dateLabel(l.date_from)"/> - <t t-out="this.dateLabel(l.date_to)"/></span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="o_axa_card mt-3">
+                    <div class="o_axa_card_head"><h5 class="mb-0">Public Holidays</h5></div>
+                    <div t-if="!lv.holidays.length" class="o_axa_empty small">No public holiday this month.</div>
+                    <ul t-else="" class="list-unstyled mb-0 small">
+                        <li t-foreach="lv.holidays" t-as="h" t-key="h_index" class="d-flex gap-2 py-1">
+                            <span class="flex-grow-1 text-truncate" t-out="h.name"/>
+                            <span class="text-muted"><t t-out="this.dateLabel(h.date_from)"/><t t-if="h.date_to !== h.date_from"> - <t t-out="this.dateLabel(h.date_to)"/></t></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,525 @@
+.o_axa_dashboard {
+    --axa-present: #16a34a;
+    --axa-late: #d97706;
+    --axa-absent: #dc2626;
+    --axa-leave: #2563eb;
+    --axa-holiday: #9333ea;
+    --axa-off: #64748b;
+    --axa-upcoming: #0891b2;
+    --axa-accent: #0d9488;
+    --axa-line: rgba(127, 127, 127, 0.22);
+    --axa-soft: rgba(127, 127, 127, 0.07);
+    background-color: $o-webclient-background-color;
+
+    .o_axa_title {
+        font-weight: 600;
+    }
+
+    .o_axa_cal_employee {
+        width: auto;
+        min-width: 220px;
+    }
+
+    .o_axa_filters .form-select {
+        width: auto;
+        min-width: 150px;
+    }
+
+    .o_axa_scope {
+        background-color: var(--axa-soft);
+        color: inherit;
+        border: 1px solid var(--axa-line);
+    }
+
+    .o_axa_tabs .nav-link {
+        font-weight: 500;
+    }
+
+    .o_axa_card {
+        background-color: $o-view-background-color;
+        border: 1px solid var(--axa-line);
+        border-radius: 10px;
+        padding: 16px;
+    }
+
+    .o_axa_card_head {
+        margin-bottom: 12px;
+
+        h5 {
+            font-weight: 600;
+        }
+    }
+
+    .o_axa_empty {
+        text-align: center;
+        padding: 28px 12px;
+        opacity: 0.7;
+    }
+
+    .o_axa_kpi {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background-color: $o-view-background-color;
+        border: 1px solid var(--axa-line);
+        border-left: 4px solid var(--axa-accent);
+        border-radius: 10px;
+        padding: 12px 14px;
+        text-align: left;
+        color: inherit;
+        transition: box-shadow 0.15s, transform 0.15s;
+
+        &:not(.o_axa_kpi_static):hover {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            transform: translateY(-1px);
+        }
+
+        &.active {
+            box-shadow: 0 0 0 2px var(--axa-accent) inset;
+        }
+    }
+
+    .o_axa_kpi_icon {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        font-size: 18px;
+        opacity: 0.45;
+    }
+
+    .o_axa_kpi_value {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .o_axa_kpi_label {
+        font-size: 12px;
+        opacity: 0.75;
+    }
+
+    .o_axa_kpi_present {
+        border-left-color: var(--axa-present);
+    }
+
+    .o_axa_kpi_late {
+        border-left-color: var(--axa-late);
+    }
+
+    .o_axa_kpi_absent {
+        border-left-color: var(--axa-absent);
+    }
+
+    .o_axa_kpi_leave {
+        border-left-color: var(--axa-leave);
+    }
+
+    .o_axa_kpi_upcoming,
+    .o_axa_kpi_checked {
+        border-left-color: var(--axa-upcoming);
+    }
+
+    .o_axa_kpi_off {
+        border-left-color: var(--axa-off);
+    }
+
+    .o_axa_stat {
+        background-color: $o-view-background-color;
+        border: 1px solid var(--axa-line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .o_axa_stat_value {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .o_axa_stat_label {
+        font-size: 11px;
+        opacity: 0.75;
+    }
+
+    .o_axa_stat_present .o_axa_stat_value {
+        color: var(--axa-present);
+    }
+
+    .o_axa_stat_absent .o_axa_stat_value {
+        color: var(--axa-absent);
+    }
+
+    .o_axa_stat_leave .o_axa_stat_value {
+        color: var(--axa-leave);
+    }
+
+    .o_axa_stat_late .o_axa_stat_value {
+        color: var(--axa-late);
+    }
+
+    .o_axa_stat_rate .o_axa_stat_value {
+        color: var(--axa-accent);
+    }
+
+    .o_axa_badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        --axa-c: var(--axa-off);
+        color: var(--axa-c);
+        background-color: color-mix(in srgb, var(--axa-c) 14%, transparent);
+    }
+
+    .o_axa_s_present {
+        --axa-c: var(--axa-present);
+    }
+
+    .o_axa_s_late {
+        --axa-c: var(--axa-late);
+    }
+
+    .o_axa_s_absent {
+        --axa-c: var(--axa-absent);
+    }
+
+    .o_axa_s_leave {
+        --axa-c: var(--axa-leave);
+    }
+
+    .o_axa_s_holiday {
+        --axa-c: var(--axa-holiday);
+    }
+
+    .o_axa_s_off,
+    .o_axa_s_future {
+        --axa-c: var(--axa-off);
+    }
+
+    .o_axa_s_upcoming {
+        --axa-c: var(--axa-upcoming);
+    }
+
+    .o_axa_dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 5px;
+        background-color: var(--axa-c, var(--axa-off));
+        vertical-align: middle;
+    }
+
+    .o_axa_dot_line {
+        background: none;
+        border: 2px dashed var(--axa-off);
+    }
+
+    .o_axa_avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        background-color: var(--axa-accent);
+    }
+
+    .o_axa_avatar_lg {
+        width: 48px;
+        height: 48px;
+        font-size: 17px;
+    }
+
+    .o_axa_employee_link {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .o_axa_live {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        background-color: var(--axa-present);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--axa-present) 25%, transparent);
+    }
+
+    .o_axa_search {
+        position: relative;
+
+        .fa,
+        .oi {
+            position: absolute;
+            left: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.5;
+        }
+
+        input {
+            padding-left: 28px;
+            min-width: 200px;
+        }
+    }
+
+    .o_axa_filter_badge {
+        background-color: var(--axa-soft);
+        color: inherit;
+        border: 1px solid var(--axa-line);
+    }
+
+    .o_axa_event_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        font-size: 12px;
+    }
+
+    .o_axa_event_in {
+        color: var(--axa-present);
+        background-color: color-mix(in srgb, var(--axa-present) 14%, transparent);
+    }
+
+    .o_axa_event_out {
+        color: var(--axa-off);
+        background-color: color-mix(in srgb, var(--axa-off) 14%, transparent);
+    }
+
+    .o_axa_event + .o_axa_event {
+        border-top: 1px solid var(--axa-line);
+    }
+
+    // calendar
+    .o_axa_month_head,
+    .o_axa_week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .o_axa_month_head div {
+        padding: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        border-bottom: 1px solid var(--axa-line);
+    }
+
+    .o_axa_day {
+        min-height: 92px;
+        padding: 6px 8px;
+        border-right: 1px solid var(--axa-line);
+        border-bottom: 1px solid var(--axa-line);
+        border-top: 3px solid color-mix(in srgb, var(--axa-c, var(--axa-off)) 70%, transparent);
+        background-color: color-mix(in srgb, var(--axa-c, var(--axa-off)) 7%, transparent);
+        font-size: 12px;
+        cursor: pointer;
+        overflow: hidden;
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--axa-c, var(--axa-off)) 14%, transparent);
+        }
+
+        &.o_axa_s_future,
+        &.o_axa_s_off {
+            background-color: transparent;
+            border-top-color: transparent;
+        }
+
+        &.o_axa_s_off {
+            background-color: var(--axa-soft);
+        }
+
+        &.o_axa_day_late {
+            border-top-color: var(--axa-late);
+        }
+
+        &.o_axa_out {
+            opacity: 0.4;
+        }
+
+        &.o_axa_day_today .o_axa_day_num {
+            background-color: var(--axa-accent);
+            color: #fff;
+        }
+
+        &.o_axa_day_selected {
+            box-shadow: 0 0 0 2px var(--axa-accent) inset;
+        }
+    }
+
+    .o_axa_week .o_axa_day:last-child {
+        border-right: 0;
+    }
+
+    .o_axa_day_num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        font-weight: 700;
+    }
+
+    .o_axa_day_tag {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--axa-late);
+        text-transform: uppercase;
+    }
+
+    .o_axa_day_body {
+        margin-top: 4px;
+        line-height: 1.35;
+    }
+
+    // charts
+    .o_axa_trend {
+        height: 220px;
+        overflow: visible;
+    }
+
+    .o_axa_trend_area {
+        fill: color-mix(in srgb, var(--axa-present) 14%, transparent);
+    }
+
+    .o_axa_trend_present {
+        fill: none;
+        stroke: var(--axa-present);
+        stroke-width: 2.5;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .o_axa_trend_expected {
+        fill: none;
+        stroke: var(--axa-off);
+        stroke-width: 1.5;
+        stroke-dasharray: 5 4;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .o_axa_trend_dot {
+        fill: var(--axa-present);
+    }
+
+    .o_axa_axis {
+        font-size: 11px;
+        fill: currentColor;
+        opacity: 0.6;
+    }
+
+    .o_axa_bar {
+        height: 8px;
+        border-radius: 4px;
+        background-color: var(--axa-soft);
+        overflow: hidden;
+    }
+
+    .o_axa_bar_fill {
+        height: 100%;
+        border-radius: 4px;
+        background-color: var(--axa-accent);
+    }
+
+    .o_axa_bar_alt {
+        background-color: var(--axa-leave);
+    }
+
+    .o_axa_columns {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 180px;
+        padding-bottom: 18px;
+    }
+
+    .o_axa_column {
+        position: relative;
+        flex: 1 1 0;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .o_axa_column_bar {
+        width: 100%;
+        min-height: 1px;
+        border-radius: 3px 3px 0 0;
+        background-color: var(--axa-accent);
+    }
+
+    .o_axa_column_weekend .o_axa_column_bar {
+        background-color: var(--axa-off);
+    }
+
+    .o_axa_column_label {
+        position: absolute;
+        bottom: -18px;
+        width: 100%;
+        text-align: center;
+        font-size: 10px;
+        opacity: 0.6;
+    }
+
+    .o_axa_rank {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 700;
+        background-color: var(--axa-soft);
+    }
+
+    .o_axa_emp_table {
+        max-height: 420px;
+        overflow-y: auto;
+    }
+
+    .o_axa_donut {
+        width: 150px;
+        height: 150px;
+    }
+
+    .o_axa_donut_bg {
+        fill: none;
+        stroke: var(--axa-soft);
+        stroke-width: 22;
+    }
+
+    .o_axa_donut_value {
+        font-size: 24px;
+        font-weight: 700;
+        fill: currentColor;
+    }
+
+    .o_axa_donut_label {
+        font-size: 11px;
+        fill: currentColor;
+        opacity: 0.6;
+    }
+}
+
+.o_axa_spin {
+    animation: o_axa_spin 1s linear infinite;
+}
+
+@keyframes o_axa_spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
