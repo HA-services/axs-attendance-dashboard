@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_axa_report_wizard_user,axa.report.wizard user,model_axa_report_wizard,base.group_user,1,1,1,1
+access_axa_mail_wizard_attendance,axa.mail.wizard attendance manager,model_axa_mail_wizard,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_axa_mail_wizard_hr,axa.mail.wizard hr manager,model_axa_mail_wizard,hr.group_hr_manager,1,1,1,1
+access_axa_attendance_wizard_user,axa.attendance.wizard user,model_axa_attendance_wizard,base.group_user,1,1,1,1

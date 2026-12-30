@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_attendance_summary">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page o_axa_report">
+                    <h3 class="mb-1">Attendance Summary</h3>
+                    <p class="text-muted mb-3">
+                        <span t-out="date_from" t-options="{'widget': 'date'}"/> to
+                        <span t-out="date_to" t-options="{'widget': 'date'}"/>,
+                        <t t-out="len(rows)"/> employees
+                    </p>
+                    <table class="table table-sm o_main_table" style="font-size: 11px;">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th class="text-end">Working Days</th>
+                                <th class="text-end">Present</th>
+                                <th class="text-end">Absent</th>
+                                <th class="text-end">Leave</th>
+                                <th class="text-end">Holidays</th>
+                                <th class="text-end">Late</th>
+                                <th class="text-end">Early</th>
+                                <th class="text-end">Worked Hours</th>
+                                <th class="text-end">Overtime</th>
+                                <th class="text-end">Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="rows" t-as="row">
+                                <td t-out="row['name']"/>
+                                <td t-out="row['department']"/>
+                                <td class="text-end" t-out="row['working_days']"/>
+                                <td class="text-end" t-out="row['present_days']"/>
+                                <td class="text-end" t-out="row['absent_days']"/>
+                                <td class="text-end" t-out="'%g' % row['leave_days']"/>
+                                <td class="text-end" t-out="row['holiday_days']"/>
+                                <td class="text-end" t-out="row['late_count']"/>
+                                <td class="text-end" t-out="row['early_count']"/>
+                                <td class="text-end" t-out="'%.2f' % row['worked_hours']"/>
+                                <td class="text-end" t-out="'%.2f' % row['overtime_hours']"/>
+                                <td class="text-end">
+                                    <t t-if="row['attendance_rate'] is not None"><t t-out="'%.1f' % row['attendance_rate']"/> %</t>
+                                    <t t-else="">-</t>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <t t-foreach="rows" t-as="row">
+                        <t t-if="details.get(row['id'])">
+                            <div style="page-break-before: always;"/>
+                            <h4 class="mb-0" t-out="row['name']"/>
+                            <p class="text-muted mb-2">
+                                <t t-out="row['department']"/>
+                                <t t-if="row['attendance_rate'] is not None">, attendance rate <t t-out="'%.1f' % row['attendance_rate']"/> %</t>
+                            </p>
+                            <table class="table table-sm" style="font-size: 10px;">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Day</th>
+                                        <th>Status</th>
+                                        <th>Schedule</th>
+                                        <th>Check In</th>
+                                        <th>Check Out</th>
+                                        <th class="text-end">Worked</th>
+                                        <th class="text-end">Late (min)</th>
+                                        <th class="text-end">Early (min)</th>
+                                        <th class="text-end">Overtime</th>
+                                        <th>Time Off or Holiday</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="details[row['id']]" t-as="day">
+                                        <td t-out="day['date']"/>
+                                        <td t-out="weekdays[day['weekday']]"/>
+                                        <td t-out="labels.get(day['status'], day['status'])"/>
+                                        <td><t t-if="day['start']"><t t-out="day['start']"/> - <t t-out="day['end']"/></t></td>
+                                        <td t-out="day['check_in'] or ''"/>
+                                        <td t-out="day['check_out'] or ''"/>
+                                        <td class="text-end" t-out="'%.2f' % day['worked'] if day['worked'] else ''"/>
+                                        <td class="text-end" t-out="day['late'] or ''"/>
+                                        <td class="text-end" t-out="day['early'] or ''"/>
+                                        <td class="text-end" t-out="'%.2f' % day['overtime'] if day['overtime'] else ''"/>
+                                        <td t-out="day['holiday'] or day['leave'] or ''"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="mail_attendance_summary">
+        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1f2937;">
+            <p>Hello <t t-out="employee.name"/>,</p>
+            <p>Here is your attendance summary for <strong t-out="period"/>.</p>
+            <table cellpadding="6" cellspacing="0" style="border-collapse: collapse; margin: 12px 0;">
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Working days</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="row['working_days']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Days present</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="row['present_days']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Days absent</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="row['absent_days']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Days of time off</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="'%g' % row['leave_days']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Public holidays</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="row['holiday_days']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Late check-ins</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="row['late_count']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Early departures</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="row['early_count']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Hours worked</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="'%.2f' % row['worked_hours']"/></td></tr>
+                <tr><td style="border-bottom: 1px solid #e5e7eb;">Overtime hours</td><td style="border-bottom: 1px solid #e5e7eb; text-align: right;"><strong t-out="'%.2f' % row['overtime_hours']"/></td></tr>
+                <tr t-if="row['attendance_rate'] is not None"><td>Attendance rate</td><td style="text-align: right;"><strong><t t-out="'%.1f' % row['attendance_rate']"/> %</strong></td></tr>
+            </table>
+            <p t-if="row['missing_out']" style="color: #b45309;">
+                <t t-out="row['missing_out']"/> attendances have no check-out. Please ask your manager to complete them.
+            </p>
+            <p>Best regards,<br/><t t-out="company.name"/></p>
+        </div>
+    </template>
+</odoo>

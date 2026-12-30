@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_axa" model="ir.ui.view">
+        <field name="name">res.config.settings.form.axa.dashboard</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_attendance']" position="inside">
+                <block title="Attendance Dashboard" name="axa_dashboard">
+                    <setting id="axa_grace" string="Grace Periods" company_dependent="1"
+                             help="Check-ins later than the scheduled start plus this grace count as late; check-outs earlier than the scheduled end minus this grace count as early departures.">
+                        <div class="row mt8">
+                            <label for="axa_late_grace" string="Late after" class="col-6 o_light_label"/>
+                            <div class="col-6"><field name="axa_late_grace" class="oe_inline"/> minutes</div>
+                        </div>
+                        <div class="row">
+                            <label for="axa_early_grace" string="Early before" class="col-6 o_light_label"/>
+                            <div class="col-6"><field name="axa_early_grace" class="oe_inline"/> minutes</div>
+                        </div>
+                    </setting>
+                    <setting id="axa_default_schedule" string="Default Working Hours" company_dependent="1"
+                             help="Used for employees without a working schedule.">
+                        <div class="row mt8">
+                            <label for="axa_default_start" string="Start" class="col-6 o_light_label"/>
+                            <field name="axa_default_start" widget="float_time" class="col-6"/>
+                        </div>
+                        <div class="row">
+                            <label for="axa_default_hours" string="Hours per day" class="col-6 o_light_label"/>
+                            <field name="axa_default_hours" widget="float_time" class="col-6"/>
+                        </div>
+                        <div class="mt8 d-flex flex-wrap gap-2 o_axa_weekdays">
+                            <span><field name="axa_work_mon"/><label for="axa_work_mon" string="Mon"/></span>
+                            <span><field name="axa_work_tue"/><label for="axa_work_tue" string="Tue"/></span>
+                            <span><field name="axa_work_wed"/><label for="axa_work_wed" string="Wed"/></span>
+                            <span><field name="axa_work_thu"/><label for="axa_work_thu" string="Thu"/></span>
+                            <span><field name="axa_work_fri"/><label for="axa_work_fri" string="Fri"/></span>
+                            <span><field name="axa_work_sat"/><label for="axa_work_sat" string="Sat"/></span>
+                            <span><field name="axa_work_sun"/><label for="axa_work_sun" string="Sun"/></span>
+                        </div>
+                    </setting>
+                    <setting id="axa_refresh" string="Dashboard Refresh" company_dependent="1"
+                             help="The Today tab reloads itself every this number of seconds. 0 turns it off.">
+                        <field name="axa_refresh_seconds" class="oe_inline"/> seconds
+                    </setting>
+                    <setting id="axa_monthly_email" string="Monthly Summary Emails" company_dependent="1"
+                             help="On the first day of each month, every employee with a work email receives a summary of the previous month.">
+                        <field name="axa_monthly_email"/>
+                        <div class="mt8">
+                            <field name="axa_email_attach_pdf"/>
+                            <label for="axa_email_attach_pdf" string="Attach the PDF summary" class="o_light_label"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

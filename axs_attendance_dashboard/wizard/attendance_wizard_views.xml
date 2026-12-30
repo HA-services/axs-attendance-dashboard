@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_axa_attendance_wizard_form" model="ir.ui.view">
+        <field name="name">axa.attendance.wizard.form</field>
+        <field name="model">axa.attendance.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add Attendance">
+                <group>
+                    <group>
+                        <field name="employee_id"/>
+                        <field name="date"/>
+                        <field name="tz_name" string="Time Zone"/>
+                    </group>
+                    <group>
+                        <field name="check_in_time" widget="float_time"/>
+                        <field name="with_check_out"/>
+                        <field name="check_out_time" widget="float_time" invisible="not with_check_out" required="with_check_out"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create" type="object" string="Add Attendance" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_axa_attendance_wizard" model="ir.actions.act_window">
+        <field name="name">Add Attendance</field>
+        <field name="res_model">axa.attendance.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
