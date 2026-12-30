@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_axa" model="ir.ui.view">
+        <field name="name">res.config.settings.form.axa.dashboard</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@data-key='hr_attendance']" position="inside">
+                <h2>Attendance Dashboard</h2>
+                <div class="row mt16 o_settings_container" name="axa_dashboard">
+                    <div class="col-12 col-lg-6 o_setting_box" id="axa_grace">
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Grace Periods</span>
+                            <span class="fa fa-lg fa-building-o" title="Values set here are company-specific." role="img" aria-label="Values set here are company-specific."/>
+                            <div class="text-muted">Check-ins later than the scheduled start plus this grace count as late; check-outs earlier than the scheduled end minus this grace count as early departures.</div>
+                            <div class="row mt8">
+                                <label for="axa_late_grace" string="Late after" class="col-6 o_light_label"/>
+                                <div class="col-6"><field name="axa_late_grace" class="oe_inline"/> minutes</div>
+                            </div>
+                            <div class="row">
+                                <label for="axa_early_grace" string="Early before" class="col-6 o_light_label"/>
+                                <div class="col-6"><field name="axa_early_grace" class="oe_inline"/> minutes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6 o_setting_box" id="axa_default_schedule">
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Default Working Hours</span>
+                            <span class="fa fa-lg fa-building-o" title="Values set here are company-specific." role="img" aria-label="Values set here are company-specific."/>
+                            <div class="text-muted">Used for employees without a working schedule.</div>
+                            <div class="row mt8">
+                                <label for="axa_default_start" string="Start" class="col-6 o_light_label"/>
+                                <field name="axa_default_start" widget="float_time" class="col-6"/>
+                            </div>
+                            <div class="row">
+                                <label for="axa_default_hours" string="Hours per day" class="col-6 o_light_label"/>
+                                <field name="axa_default_hours" widget="float_time" class="col-6"/>
+                            </div>
+                            <div class="mt8 d-flex flex-wrap gap-2 o_axa_weekdays">
+                                <span><field name="axa_work_mon"/><label for="axa_work_mon" string="Mon"/></span>
+                                <span><field name="axa_work_tue"/><label for="axa_work_tue" string="Tue"/></span>
+                                <span><field name="axa_work_wed"/><label for="axa_work_wed" string="Wed"/></span>
+                                <span><field name="axa_work_thu"/><label for="axa_work_thu" string="Thu"/></span>
+                                <span><field name="axa_work_fri"/><label for="axa_work_fri" string="Fri"/></span>
+                                <span><field name="axa_work_sat"/><label for="axa_work_sat" string="Sat"/></span>
+                                <span><field name="axa_work_sun"/><label for="axa_work_sun" string="Sun"/></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6 o_setting_box" id="axa_refresh">
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Dashboard Refresh</span>
+                            <span class="fa fa-lg fa-building-o" title="Values set here are company-specific." role="img" aria-label="Values set here are company-specific."/>
+                            <div class="text-muted">The Today tab reloads itself every this number of seconds. 0 turns it off.</div>
+                            <div class="mt8"><field name="axa_refresh_seconds" class="oe_inline"/> seconds</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6 o_setting_box" id="axa_monthly_email">
+                        <div class="o_setting_left_pane">
+                            <field name="axa_monthly_email"/>
+                        </div>
+                        <div class="o_setting_right_pane">
+                            <label for="axa_monthly_email" string="Monthly Summary Emails"/>
+                            <span class="fa fa-lg fa-building-o" title="Values set here are company-specific." role="img" aria-label="Values set here are company-specific."/>
+                            <div class="text-muted">On the first day of each month, every employee with a work email receives a summary of the previous month.</div>
+                            <div class="mt8">
+                                <field name="axa_email_attach_pdf"/>
+                                <label for="axa_email_attach_pdf" string="Attach the PDF summary" class="o_light_label"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
